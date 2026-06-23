@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Employee List</title>
+
+    <style>
+        /* Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #eef2f7;
+            padding: 30px;
+        }
+
+        /* Container */
+        .container {
+            width: 95%;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            overflow-x: auto;
+            /* FIX for table overflow */
+        }
+
+        /* Heading */
+        h1 {
+            text-align: center;
+            color: #1e3a8a;
+            margin-bottom: 25px;
+        }
+
+        /* Top bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            text-decoration: none;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .btn-add {
+            background: #2563eb;
+        }
+
+        .btn-dashboard {
+            background: #16a34a;
+        }
+
+        /* Search */
+        .search-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-form input,
+        .search-form select {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            min-width: 200px;
+        }
+
+        .search-form button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            table-layout: auto;
+            /* IMPORTANT FIX */
+        }
+
+        th {
+            background: #1e3a8a;
+            color: white;
+            padding: 14px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        /* Photo */
+        td img {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #2563eb;
+        }
+
+        /* Status */
+        .active {
+            background: #dcfce7;
+            color: #166534;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .inactive {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        /* Resume */
+        .resume-btn {
+            background: #7c3aed;
+            color: white;
+            padding: 7px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        /* Edit/Delete */
+        .edit-btn {
+            background: #16a34a;
+            color: white;
+            padding: 7px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+            color: white;
+            padding: 7px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        /* Pagination */
+        .pagination {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .pagination a {
+            background: #2563eb;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin: 3px;
+            text-decoration: none;
+        }
+
+        .page-info {
+            font-weight: bold;
+            margin: 0 10px;
+        }
+
+        /* No data */
+        .no-data {
+            text-align: center;
+            color: red;
+            margin-top: 20px;
+        }
+
+        /* Responsive */
+        @media(max-width:768px) {
+
+            .top-bar {
+                flex-direction: column;
+            }
+
+            .search-form {
+                flex-direction: column;
+            }
+
+            .search-form input,
+            .search-form select,
+            .search-form button {
+                width: 100%;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1 style="background-color: #2563eb; color:#eef2f7">Employee List</h1>
+
+        <div class="top-bar">
+
+            <a href="{% url 'profile_form' %}" class="btn btn-add">
+                + Add Employee
+            </a>
+
+            <a href="{% url 'dashboard' %}" class="btn btn-dashboard">
+                Dashboard
+            </a>
+
+        </div>
+
+        <!-- SEARCH -->
+        <form method="GET" class="search-form">
+
+            <input type="text" name="search" value="{{ request.GET.search }}" placeholder="Search Employee">
+
+            <select name="department">
+                <option value="">All Departments</option>
+                <option value="HR">HR</option>
+                <option value="IT">IT</option>
+                <option value="SALES">Sales</option>
+                <option value="FINANCE">Finance</option>
+            </select>
+
+            <button type="submit">Search</button>
+
+        </form>
+
+        {% if profiles %}
+
+        <table>
+
+            <tr>
+                <th>Photo</th>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Mobile</th>
+                <th>Email</th>
+                <th>Salary</th>
+                <th>Department</th>
+                <th>Status</th>
+                <th>Joining Date</th>
+                <th>Resume</th>
+                <th>Edit</th>
+                <th>Delete</th>
+            </tr>
+
+            {% for p in profiles %}
+
+            <tr>
+
+                <td>
+                    {% if p.emp_image %}
+                    <img src="{{ p.emp_image.url }}">
+                    {% else %}
+                    No Photo
+                    {% endif %}
+                </td>
+
+                <td>{{ p.emp_id }}</td>
+                <td>
+                    <a href="{% url 'employee_detail' p.id %}">
+                        {{ p.emp_name }}
+                    </a>
+                </td>
+                <td>{{ p.emp_mobile }}</td>
+                <td>{{ p.emp_email }}</td>
+                <td>₹{{ p.emp_salary }}</td>
+                <td>{{ p.emp_department }}</td>
+
+                <td>
+                    {% if p.status == "ACTIVE" %}
+                    <span class="active">ACTIVE</span>
+                    {% else %}
+                    <span class="inactive">INACTIVE</span>
+                    {% endif %}
+                </td>
+
+                <td>{{ p.joining_date }}</td>
+
+                <td>
+                    {% if p.emp_resume %}
+                    <a href="{{ p.emp_resume.url }}" class="resume-btn" target="_blank">
+                        Resume
+                    </a>
+                    {% else %}
+                    No Resume
+                    {% endif %}
+                </td>
+
+                <td>
+                    <a href="{% url 'update_profile' p.id %}" class="edit-btn">
+                        Edit
+                    </a>
+                </td>
+
+                <td>
+                    <a href="{% url 'delete_profile' p.id %}" class="delete-btn">
+                        Delete
+                    </a>
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+        {% else %}
+        <h2 class="no-data">No Employees Found</h2>
+        {% endif %}
+
+        <!-- PAGINATION -->
+        <div class="pagination">
+
+            {% if profiles.has_previous %}
+            <a href="?page=1">First</a>
+            <a href="?page={{ profiles.previous_page_number }}">Prev</a>
+            {% endif %}
+
+            <span class="page-info">
+                Page {{ profiles.number }} of {{ profiles.paginator.num_pages }}
+            </span>
+
+            {% if profiles.has_next %}
+            <a href="?page={{ profiles.next_page_number }}">Next</a>
+            <a href="?page={{ profiles.paginator.num_pages }}">Last</a>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

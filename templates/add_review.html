@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Add Performance Review</title>
+
+<style>
+body{
+    font-family:'Segoe UI',sans-serif;
+    background:#F8F5F0;
+    margin:0;
+}
+
+/* Header */
+.header{
+    background:linear-gradient(135deg,#1E3A5F,#2C5282);
+    color:white;
+    text-align:center;
+    padding:30px;
+    font-size:26px;
+}
+
+/* Container */
+.container{
+    width:450px;
+    margin:40px auto;
+    background:white;
+    padding:30px;
+    border-radius:18px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* Form fields */
+input, select, textarea{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border:1px solid #ddd;
+    border-radius:10px;
+    outline:none;
+    transition:0.3s;
+}
+
+input:focus, select:focus, textarea:focus{
+    border-color:#1E3A5F;
+    box-shadow:0 0 5px rgba(30,58,95,0.3);
+}
+
+/* Button */
+button{
+    width:100%;
+    padding:12px;
+    background:#1E3A5F;
+    color:white;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#2C5282;
+    transform:translateY(-2px);
+}
+
+/* Back link */
+.back{
+    display:block;
+    text-align:center;
+    margin-top:15px;
+    color:#7c3aed;
+    text-decoration:none;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    Add Performance Review
+</div>
+
+<div class="container">
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Submit Review</button>
+    </form>
+
+    <a href="{% url 'review_list' %}" class="back">
+        View All Reviews →
+    </a>
+
+</div>
+
+</body>
+</html>
